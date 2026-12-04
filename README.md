@@ -1,40 +1,61 @@
-# Data Analytics CA2 Project Proposal
-
+# Predicting Vehicle CO2 Emissions from Basic Specifications
+ 
 **Name:** Ryan Lock
 **Student number:** T00269151
-**Title:** Predicting vehicle CO2 emissions from basic specifications
-
-Proposal is written based on approval check criteria
-
-## 1\. Problem and intended user
-
-As vehicle buyers are taxed in many countries based on the CO2 output of the chosen vehicle and due to personal preference, CO2 output is a major factor in which vehicle someone decides to buy.
-
-The intended user of this project is a car/vehicle buyer who wants to estimate the CO2 emissions of a vehicle from its basic specifications before buying it.
-
-## 2\. Dataset and source
-
-This project will use a [dataset published by Natural Resources Canada](https://open.canada.ca/data/en/dataset/98f1a129-f628-4ce4-b24d-6f16bf24dd64) which covers conventional and hybrid "light-duty vehicles" (cars and light trucks) from model years 2015-2026, combined from three published files (2015-2024, 2025 and 2026). Battery-electric and plug-in hybrid vehicles are published separately and are out of scope.
-
-This dataset is released under the [Open Government Licence - Canada](https://open.canada.ca/en/open-government-licence-canada), which allows for anyone to use the dataset as long as the source is acknowledged and linked to where possible.
-
-## 3\. Unit of analysis
-
-Each row in the dataset is one vehicle model and configuration (engine, transmission, fuel type) for one model year, not for each individual vehicle that was sold.
-
-## 4\. Proposed method
-
-This project will use multiple linear regression based on technical factors (engine size, cylinders, transmission, fuel type, vehicle class) to predict CO2 emissions in grams per kilometre.
-This project will compare the multiple linear regression against a baseline which predicts the average CO2 emissions for each vehicle size class.
-
-## 5\. Success criteria
-
-The project will be considered successful if the model has a lower mean absolute error than the baseline on the held-out 2025-2026 model years, and if the error is small enough to place a vehicle in the correct tax band (or the one next to it).
-
-## 6\. Risks and limitations
-
-* As CO2 emissions are calculated almost directly from fuel consumption, the fuel consumption columns (city, highway, combined, mpg) will not be used as inputs. The CO2 rating and smog rating columns will also be excluded to prevent leakage.
-* As the same configuration can appear across multiple model years, the data will be split by model year: 2015-2023 for training, 2024 for validation and 2025-2026 for testing. Because many test-year configurations also appear in earlier years, error will be reported separately for new and repeated configurations.
-* These datasets use [Canadian test figures](https://natural-resources.canada.ca/energy-efficiency/transportation-energy-efficiency/fuel-consumption-testing), which are different from the test figures used for tax in other countries, so this is a limitation of the project.
-* Another limitation is that in these datasets, there is a large majority of vehicles with automatic transmission than a manual transmission. This can affect usability of results in other countries where manual transmission is more common.
-
+**Module:** Data Analytics
+ 
+## Project question
+ 
+As vehicle buyers are taxed in many countries based on CO2 emissions, this project asks: *how accurately can a vehicle's CO2 emissions be predicted from five basic specifications, and is this accurate enough to place it in the correct tax band?*
+ 
+The intended user is a car/light vehicle buyer who wants to estimate the CO2 emissions (g/km) of a vehicle from its engine size, cylinders, transmission, fuel type and vehicle class before buying it. The project follows the six CRISP-DM phases in one notebook.
+ 
+## Dataset
+ 
+The data is the [Fuel consumption ratings](https://open.canada.ca/data/en/dataset/98f1a129-f628-4ce4-b24d-6f16bf24dd64) dataset published by Natural Resources Canada, covering conventional and hybrid light-duty vehicles for model years 2015-2026 (accessed 9 November 2026). Three files are used: 2015-2024, 2025 and 2026. Each row is one vehicle model and configuration for one model year.
+ 
+The data is released under the [Open Government Licence - Canada](https://open.canada.ca/en/open-government-licence-canada), which allows anyone to use and share it as long as the source is acknowledged. The raw CSV files are included in `data/raw/` unchanged. To download them again, use the "Fuel consumption ratings" page linked above and save the three files to `data/raw/` with the same names.
+ 
+## Repository structure
+ 
+- `README.md`
+- `ai_log/`
+  - `ai_log.md` - AI prompts, answers and my decisions
+- `data/`
+  - `raw/` - original Natural Resources Canada files (never changed)
+    - `my2015-2024-fuel-consumption-ratings.csv`
+    - `my2025-fuel-consumption-ratings.csv`
+    - `my2026-fuel-consumption-ratings.csv`
+    - `understanding-the-tables.xlsx` - column meanings and codes
+  - `prepared/` - prepared data saved by the notebook
+- `figures/` - figures saved by the notebook and used in the paper
+- `notebooks/`
+  - `T00269151_Lock_CA2_Notebook.ipynb` - main CRISP-DM notebook
+- `paper/` - research paper draft and final PDF
+- `references/`
+ 
+The data dictionary is in the Data Description Report section of the notebook.
+ 
+1. Clone the repository:
+```
+git clone https://github.com/rlock111/co2-emissions-crisp-dm.git
+```
+2. Install the packages:
+```
+pip install pandas scikit-learn matplotlib jupyter
+```
+3. Open `notebooks/T00269151_Lock_CA2_Notebook.ipynb` in Jupyter or VS Code. The notebook uses relative paths (`../data/raw/`, `../figures/`), so it must be run from the `notebooks/` folder.
+4. Restart the kernel and run all cells. The decision tree uses a fixed random seed (`random_state=42`), so the results are the same on each run.
+ 
+## Method and results
+ 
+Fuel consumption columns were left out to prevent leakage, as CO2 is calculated almost directly from them. The data was split by model year: 2015-2023 for training, 2024 for validation and 2025-2026 for testing. Multiple linear regression and a tuned decision tree were compared against a baseline that predicts the average CO2 of each vehicle class.
+ 
+| Model | Test MAE (g/km) | Test R² |
+|---|---|---|
+| Vehicle class mean (baseline) | 42.79 | 0.31 |
+| Multiple linear regression | 25.25 | 0.74 |
+| Decision tree (tuned) | 19.26 | 0.83 |
+ 
+The decision tree had the lowest error, but its MAE was 28.03 g/km on vehicles not seen in training, and it found 76.8% of the vehicles that pay Canada's Green Levy. It is useful for comparing vehicles, but not for confirming a tax band. See the Evaluation section of the notebook for full results.
+ 
